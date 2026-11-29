@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="home">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -22,10 +22,49 @@
 </nav>
 
 <main>
-  <div class="stage">
-    <section class="card">
+  <div class="stage" id="stage">
+    <section class="card" role="button" tabindex="0" aria-expanded="false" aria-label="Show topics about the chip">
       <img src="semiconductor.png" alt="Semiconductor" draggable="false">
     </section>
+
+    <!-- Pop-up callouts. left/top are % of the green CHIP itself (not the whole image),
+         so each dot starts on the board. Lines/labels are sized in px. -->
+    <div class="callouts">
+
+      <div class="co c1" style="left:96%;top:19%;--i:0">
+        <i class="dot"></i>
+        <i class="seg h s1"></i>
+        <i class="seg v s2"></i>
+        <a class="lbl" href="history.html" tabindex="-1">History of the Semiconductor<br>Industry in Taiwan</a>
+      </div>
+
+      <div class="co c2" style="left:7.9%;top:53.2%;--i:1" aria-hidden="true">
+        <i class="dot"></i>
+        <i class="seg h s1"></i>
+        <i class="seg v s2"></i>
+        <span class="lbl">The Boom: Who<br>is this all for?</span>
+      </div>
+
+      <div class="co c3" style="left:7.3%;top:70.5%;--i:2" aria-hidden="true">
+        <i class="dot"></i>
+        <i class="seg h s1"></i>
+        <span class="lbl">The geopolitics: shield<br>or pressure?</span>
+      </div>
+
+      <div class="co c4" style="left:94.6%;top:68.6%;--i:3" aria-hidden="true">
+        <i class="dot"></i>
+        <i class="seg h s1"></i>
+        <span class="lbl">The Hands<br>Behind the Chips</span>
+      </div>
+
+      <div class="co c5" style="left:38.4%;top:84%;--i:4" aria-hidden="true">
+        <i class="dot"></i>
+        <i class="seg v s1"></i>
+        <i class="seg h s2"></i>
+        <span class="lbl">The Shared Costs: Power,<br>Land, and Water</span>
+      </div>
+
+    </div>
   </div>
 </main>
 

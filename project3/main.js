@@ -234,6 +234,31 @@
     card.addEventListener('pointercancel', reset);
   }
 
+  /* ================= Click the chip: toggle pop-up callouts ================= */
+  var stage = document.getElementById('stage');
+
+  function setOpen(open) {
+    stage.classList.toggle('open', open);
+    card.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  function toggle() { setOpen(!stage.classList.contains('open')); }
+
+  card.addEventListener('click', function (e) {
+    e.stopPropagation();
+    toggle();
+  });
+  card.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      toggle();
+    }
+  });
+  // click anywhere else, or press Esc, to close
+  document.addEventListener('click', function () { setOpen(false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') setOpen(false);
+  });
+
   /* ================= Moving gray boxes ================= */
   var track = document.getElementById('track');
   var html = '';

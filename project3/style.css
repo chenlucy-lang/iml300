@@ -1,4 +1,11 @@
-/* Always black background, white/gray text (no light mode) */
+/* =====================================================================
+   ONE stylesheet for every page.
+   - Shared styles first (colors, font, back link).
+   - HOME page styles are the default (no class needed).
+   - HISTORY page styles are scoped to <html class="history">.
+   ===================================================================== */
+
+/* ---------- Shared ---------- */
 :root{
   color-scheme:dark;
   --bg:#000;
@@ -9,23 +16,41 @@
   --line:#2c2c2c;     /* nav bar outline */
   --box1:#2a2a2a;     /* scrolling rectangles */
   --box2:#161616;
+  --caption:#d9d6b4;  /* chart caption: pale muted yellow */
   box-sizing:border-box;
 }
 *{box-sizing:border-box}
 
+html{background:var(--bg)}
+body{
+  margin:0;
+  color:var(--fg);
+  font-family:"Inter",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+}
+
+/* "← Back" link (used on subpages) */
+.back{
+  position:fixed;top:20px;left:24px;z-index:5;
+  color:var(--muted);text-decoration:none;
+  font-size:14px;letter-spacing:.3px;
+  padding:6px 10px;border-radius:20px;
+}
+.back:hover,.back:focus-visible{color:#fff;background:rgba(255,255,255,.08);outline:none}
+
+
+/* =====================================================================
+   HOME PAGE (default; applies to any page that is not html.history)
+   ===================================================================== */
+
 /* Lock the page to exactly one screen: no scrolling at all.
    Black lives on <html> only, so the map canvas can show above it. */
-html{
+html:not(.history){
   height:100%;
   overflow:hidden;
   overscroll-behavior:none;
-  background:var(--bg);
 }
-body{
-  margin:0;
+html:not(.history) body{
   background:transparent;
-  color:var(--fg);
-  font-family:"Inter",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
   height:100%;
   height:100dvh;
   overflow:hidden;
@@ -41,7 +66,7 @@ body{
   z-index:0;pointer-events:none;
 }
 
-/* Nav: just 半导体, centered */
+/* Nav: just 半导体, centered in a pill */
 nav{
   position:relative;z-index:2;flex:none;
   width:min(1100px,calc(100% - 40px));
@@ -75,8 +100,9 @@ nav .semi .en{flex:none;font-size:.9em;letter-spacing:.2px;color:var(--muted)}
 nav .semi:hover .reveal,
 nav .semi:focus-visible .reveal{max-width:26em;opacity:1}
 
-/* Main area takes all leftover height and centers the image in it */
-main{
+/* Main area takes all leftover height and centers the chip in it
+   (".page" is the history page's <main>, so it is excluded here) */
+body > main:not(.page){
   position:relative;z-index:2;
   flex:1;min-height:0;
   width:100%;
@@ -84,13 +110,15 @@ main{
   display:flex;flex-direction:column;justify-content:center;
 }
 
+/* Stage wraps the chip + its pop-up callouts (callouts are positioned against it) */
 .stage{
+  position:relative;
   display:flex;flex-direction:column;
   width:fit-content;max-width:100%;
   margin:0 auto;
 }
 
-/* Image card: tilts and shines (driven by main.js) */
+/* Image card: tilts and shines (driven by main.js); click toggles callouts */
 .card{
   position:relative;
   border-radius:6px;overflow:hidden;
@@ -100,7 +128,10 @@ main{
   will-change:transform;
   box-shadow:0 20px 50px rgba(0,0,0,.7);
   touch-action:none;
+  cursor:pointer;
+  outline:none;
 }
+.card:focus-visible{box-shadow:0 0 0 2px rgba(255,255,255,.6),0 20px 50px rgba(0,0,0,.7)}
 .card.active{
   transition:transform .08s linear,box-shadow .3s;
   box-shadow:0 30px 70px rgba(0,0,0,.85);
@@ -119,6 +150,78 @@ main{
   mix-blend-mode:soft-light;
 }
 .card.active::after{opacity:1}
+
+/* ---------- Pop-up callouts ---------- */
+/* The chip image has transparent padding around the green board, so this box is
+   inset to match the board itself. Callout left/top percentages are then measured
+   against the board, which keeps every dot on the green part.
+   If a dot ever sits slightly off, nudge these four numbers. */
+.callouts{
+  position:absolute;
+  left:11.7%;right:11.8%;top:10.5%;bottom:11.4%;
+  z-index:3;
+  pointer-events:none;   /* clicks go through to the chip */
+}
+/* each .co is a zero-size anchor sitting on a spot of the chip */
+.co{position:absolute;width:0;height:0}
+
+.dot{
+  position:absolute;left:-3px;top:-3px;
+  width:6px;height:6px;border-radius:50%;
+  background:#fff;
+  opacity:0;transform:scale(0);
+  transition:opacity .2s ease,transform .25s ease;
+}
+.seg{
+  position:absolute;
+  background:#fff;
+  opacity:0;
+  transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .15s ease;
+}
+.seg.h{height:1px;top:0;transform:scaleX(0)}
+.seg.v{width:1px;left:0;transform:scaleY(0)}
+.lbl{
+  position:absolute;
+  font-size:13px;line-height:16px;
+  color:#fff;white-space:nowrap;
+  text-shadow:0 0 6px #000,0 0 3px #000;
+  opacity:0;transform:translateY(4px);
+  transition:opacity .3s ease,transform .3s ease;
+}
+
+/* The History label is a link to history.html (clickable only while labels are open) */
+a.lbl{text-decoration:none;color:#fff}
+.stage.open a.lbl{pointer-events:auto;cursor:pointer}
+.stage.open a.lbl:hover{text-decoration:underline;text-underline-offset:3px}
+
+/* geometry for each callout (px offsets from its anchor dot) */
+/* 1: History: right, then up */
+.c1 .s1{left:0;width:65px;transform-origin:left}
+.c1 .s2{left:65px;bottom:0;height:32px;transform-origin:bottom}
+.c1 .lbl{left:65px;bottom:32px;text-align:left}
+/* 2: The Boom: left, then up */
+.c2 .s1{left:-125px;width:125px;transform-origin:right}
+.c2 .s2{left:-125px;bottom:0;height:50px;transform-origin:bottom}
+.c2 .lbl{right:120px;bottom:50px;text-align:right}
+/* 3: Geopolitics: straight left */
+.c3 .s1{left:-223px;width:223px;transform-origin:right}
+.c3 .lbl{right:235px;top:-8px;text-align:right}
+/* 4: The Hands: straight right */
+.c4 .s1{left:0;width:160px;transform-origin:left}
+.c4 .lbl{left:166px;top:-8px;text-align:left}
+/* 5: Shared Costs: down, then right */
+.c5 .s1{top:0;height:94px;transform-origin:top}
+.c5 .s2{top:94px;left:0;width:40px;transform-origin:left}
+.c5 .lbl{left:46px;top:86px;text-align:left}
+
+/* open state: draw lines out, fade labels in, staggered by --i */
+.stage.open .dot{opacity:1;transform:scale(1);transition-delay:calc(var(--i) * .09s)}
+.stage.open .seg{opacity:1}
+.stage.open .seg.h{transform:scaleX(1)}
+.stage.open .seg.v{transform:scaleY(1)}
+.stage.open .s1{transition-delay:calc(var(--i) * .09s + .05s)}
+.stage.open .s2{transition-delay:calc(var(--i) * .09s + .3s)}
+.stage.open .lbl{opacity:1;transform:none;transition-delay:calc(var(--i) * .09s + .4s)}
 
 /* Moving gray boxes pinned to the bottom */
 .strip{
@@ -140,12 +243,109 @@ main{
 .box:nth-child(3n){background:linear-gradient(135deg,var(--box2),var(--box1))}
 @keyframes slide{to{transform:translateX(calc(-50% - 9px))}}
 
+
+/* =====================================================================
+   HISTORY PAGE  (html.history)
+   ===================================================================== */
+.history body{
+  min-height:100vh;
+  background:var(--bg);
+  padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);
+}
+
+/* Two columns: title + copy on the left, treemap on the right */
+.page{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);
+  gap:clamp(40px,7vw,120px);
+  align-items:center;
+  max-width:1300px;
+  min-height:100vh;
+  margin:0 auto;
+  padding:clamp(72px,10vh,120px) clamp(28px,6vw,96px) clamp(48px,8vh,96px);
+}
+
+/* Title: large, light weight, wraps to three lines */
+.copy h1{
+  margin:0 0 clamp(28px,5vh,52px);
+  max-width:9em;
+  font-weight:400;
+  font-size:clamp(38px,4.4vw,64px);
+  line-height:1.12;
+  letter-spacing:-.01em;
+  color:var(--fg);
+}
+
+/* Body copy: narrow column, small type, tight leading, one blank line between paragraphs */
+.copy .body{
+  max-width:30em;
+  font-size:clamp(13px,1.05vw,15.5px);
+  line-height:1.32;
+}
+.copy .body p{
+  margin:0 0 1.35em;
+  color:var(--fg);
+  text-align:left;
+}
+.copy .body p:last-child{margin-bottom:0}
+
+/* Chart column: the treemap sits directly on the black page, with a caption underneath */
+.chart{display:flex;align-items:center}
+.chart-fig{
+  margin:0;
+  width:100%;
+}
+.chart-card{
+  width:100%;
+  background:transparent;   /* no white card */
+  padding:0;
+}
+#treemap svg{
+  display:block;
+  width:100%;height:auto;
+  font-family:"DejaVu Sans",Verdana,"Inter",system-ui,sans-serif;
+}
+
+/* Caption below the graph: italic, pale muted yellow, blank line between the two parts */
+.caption{
+  margin-top:clamp(12px,1.6vw,20px);
+  color:var(--caption);
+  font-style:italic;
+  font-size:clamp(12px,1vw,14.5px);
+  line-height:1.4;
+}
+.caption p{margin:0 0 1.4em}
+.caption p:last-child{margin-bottom:0}
+
+/* ---- treemap interactivity hooks ---- */
+#treemap .leaf{cursor:pointer;outline:none}
+#treemap .leaf .tile{
+  fill:#fff;fill-opacity:.22;
+  stroke:#fff;stroke-opacity:.4;stroke-width:1.5;
+  transition:fill-opacity .2s ease;
+}
+#treemap .leaf:hover .tile,
+#treemap .leaf:focus-visible .tile{fill-opacity:.4}
+#treemap .leaf.selected .tile{fill-opacity:.55;stroke-opacity:.95;stroke-width:3}
+#treemap .leaf text{pointer-events:none;fill:#fff}
+#treemap .group-label{pointer-events:none;fill:#fff;font-weight:700}
+
+
+/* =====================================================================
+   Responsive + reduced motion (all pages)
+   ===================================================================== */
 @media (prefers-reduced-motion:reduce){
   .track{animation:none}
   nav .semi .reveal{transition:none}
+  .dot,.seg,.lbl{transition:none!important}
+  #treemap .leaf .tile{transition:none}
+}
+@media (max-width:900px){
+  .callouts{display:none}   /* labels need horizontal room; hidden on narrow screens */
+  .page{grid-template-columns:1fr;align-items:start}
 }
 @media (max-width:760px){
   nav .semi .en{display:none}
   nav .semi .bar{display:none}
-  main{padding:0 14px}
+  body > main:not(.page){padding:0 14px}
 }

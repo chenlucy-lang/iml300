@@ -1,20 +1,44 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="history">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>history</title>
-  <style>
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f2f2f0; font-family: system-ui, sans-serif; }
-    main { max-width: 60ch; padding: 24px; }
-    a { color: inherit; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>History of the Semiconductor Industry in Taiwan</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main>
-    <h1>history</h1>
-    <p>Content for the history page goes here.</p>
-    <p><a href="index.html">Back to the chip</a></p>
-  </main>
+
+<a class="back" href="index.html" aria-label="Back to home">&larr; Back</a>
+
+<main class="page">
+
+  <section class="copy">
+    <h1>History of the Semiconductor Industry in Taiwan</h1>
+
+    <div class="body">
+      <p>Taiwan's semiconductor industry took shape in the 1970s, when technocrats like Li Kwoh-ting steered the economy from low-tech manufacturing toward high-tech industries.</p>
+
+      <p>Taiwan's chip industry began with a 1976 technology transfer from RCA (Radio Corporation of America), after which the Industrial Technology Research Institute (ITRI) trained engineers and built a demonstration fab that became UMC (United Microelectronics Corporation) in 1980. Morris Chang's founding of TSMC in 1987 pioneered the fabless foundry model and, with returning U.S.-trained engineers, built a startup-driven ecosystem unlike Japan's or South Korea's. By 2007 Taiwan's industry had overtaken that of the United States, and by 2020 TSMC alone held more than half of the global market.</p>
+
+      <p>Today TSMC produces over half the world's advanced chips for clients such as Apple and Nvidia, and demand for AI processing has become a major growth driver. That dominance has made Taiwan a geopolitical point of tension amid US-China. Taiwan has responded by deepening ties with the United States, including a large investment in Arizona fabs backed in part by the CHIPS and Science Act, and TSMC has pledged $100 billion for new Arizona plants amid U.S. claims that Taiwan took away its chip business. Taiwan has strengthened cybersecurity, tightened investment laws, and worked to retain domestic talent in response to Chinese espionage aimed at its chip sector.</p>
+    </div>
+  </section>
+
+  <section class="chart">
+    <figure class="chart-fig">
+      <div class="chart-card">
+        <div id="treemap" role="group" aria-label="Foundry market share treemap"></div>
+      </div>
+
+      <figcaption class="caption">
+        <p>No place manufactures more chips for other companies than Taiwan. Its top company, TSMC, makes cutting-edge processors for clients including Apple, Qualcomm, and Nvidia.</p>
+        <p>Graph taken from Al Jazeera</p>
+      </figcaption>
+    </figure>
+  </section>
+
+</main>
+
+<script src="history.js"></script>
 </body>
 </html>
