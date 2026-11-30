@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en" class="history">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Shared Costs: Power, Land, and Water</title>
+<link rel="stylesheet" href="style.css">
+
+<!-- style.css is untouched. These rules only add what this page needs on top of it
+     (a slightly smaller title, the tab buttons, the image, and the TV). -->
+<style>
+  /* title: two lines, a touch smaller than the other pages so "Power, Land, and Water" fits */
+  .copy h1{
+    max-width:none;
+    font-size:clamp(28px,2.9vw,42px);
+    margin-bottom:clamp(20px,3.5vh,34px);
+  }
+
+  /* ---------- Tabs ---------- */
+  .tabs{display:flex;flex-wrap:wrap;gap:clamp(14px,2.2vw,30px);margin:0 0 clamp(28px,5vh,50px)}
+  .tab{
+    font:inherit;font-size:13px;line-height:1;
+    color:#fff;background:transparent;
+    border:1px solid #fff;border-radius:0;
+    padding:11px 20px;cursor:pointer;
+  }
+  .tab:hover{background:#1f1f1f}
+  .tab[aria-selected="true"]{background:#4a4a4a;border-color:#cfcfcf}
+  .tab:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+  /* ---------- "Damages" graphic (right column) ---------- */
+  .chart-img{display:block;width:100%;height:auto;max-height:80vh;object-fit:contain}
+
+  /* ---------- "Hear from the Farmers": single column, title + tabs on top, TV below ---------- */
+  .page.farmers{
+    grid-template-columns:minmax(0,1fr);
+    align-content:start;align-items:start;
+    gap:clamp(4px,1.5vh,16px);
+  }
+  .tv-stage{display:flex;flex-direction:column;align-items:center;min-width:0}
+
+  /* The TV is as wide as the screen allows, but never so tall that it runs off the page */
+  .tv{
+    position:relative;
+    width:clamp(300px,calc((100vh - 400px) * 1.49),760px);
+    max-width:100%;
+  }
+  /* The TV picture sits ON TOP of the video, so the video shows through the TV's screen opening
+     (this needs tv.png's screen to be transparent). It ignores the mouse so clicks reach the screen. */
+  .tv-frame{
+    position:relative;z-index:1;
+    display:block;width:100%;height:auto;
+    pointer-events:none;
+    user-select:none;-webkit-user-drag:none;
+  }
+
+  /* The video layer, BEHIND the TV picture. It is a little bigger than the screen opening
+     (the TV's bezel hides the extra), so no gap can show around the edges.
+     These four numbers are % of the whole tv.png picture (including any empty margin around the
+     TV). They are set for your current tv.png. costs.js also finds the screen opening itself when
+     the browser allows it (it doesn't for files opened straight from disk), and then these are
+     overridden. If the video ever looks slightly off, nudge these. */
+  .tv-screen{
+    --sl:13.2%;--st:10.7%;--sw:61.6%;--sh:72.5%;
+    position:absolute;z-index:0;
+    left:var(--sl);top:var(--st);width:var(--sw);height:var(--sh);
+    overflow:hidden;background:#000;
+    display:block;cursor:pointer;
+    outline:none;
+  }
+  .tv-screen:focus-visible{box-shadow:inset 0 0 0 16px rgba(255,255,255,.4)}
+  .tv-screen video{
+    position:absolute;inset:0;
+    width:100%;height:100%;
+    object-fit:cover;display:block;
+    pointer-events:none;                      /* clicks go to the link underneath */
+  }
+  /* scanlines + darkened edges so the clip looks like it is on glass */
+  .tv-screen::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px);
+    box-shadow:inset 0 0 40px rgba(0,0,0,.55);
+  }
+  /* quick flash when the channel changes */
+  .tv-screen.switching video{animation:tune .28s ease-out}
+  @keyframes tune{
+    0%{filter:brightness(2.6) contrast(1.8) saturate(0);opacity:.55}
+    60%{filter:brightness(1.3) contrast(1.2);opacity:1}
+    100%{filter:none;opacity:1}
+  }
+
+  .tv-hint{
+    margin:clamp(14px,3vh,32px) 0 0;padding:0;
+    font:inherit;font-size:13px;color:#fff;
+    background:none;border:0;cursor:pointer;
+  }
+  .tv-hint:focus-visible{outline:2px solid #fff;outline-offset:4px}
+
+  /* shown only when a clip can't be played */
+  .tv-status{margin:10px 0 0;max-width:36em;text-align:center;font-size:12px;line-height:1.4;color:#ff9f8f}
+
+  [hidden]{display:none!important}
+
+  @media (prefers-reduced-motion:reduce){
+    .tv-screen.switching video{animation:none}
+  }
+</style>
+</head>
+<body>
+
+<a class="back" href="index.html">← Back</a>
+
+<main class="page" id="page">
+
+  <!-- LEFT: title, tabs, copy (in "Hear from the Farmers" only the title and tabs remain) -->
+  <div class="copy">
+    <h1>The Shared Costs:<br>Power, Land, and Water</h1>
+
+    <div class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab" role="tab" id="tab-damages" aria-selected="true" aria-controls="copy-damages" data-tab="damages">Damages</button>
+      <button class="tab" role="tab" id="tab-farmers" aria-selected="false" aria-controls="tv-stage" data-tab="farmers" tabindex="-1">Hear from the Farmers</button>
+    </div>
+
+    <div class="body" id="copy-damages" role="tabpanel" aria-labelledby="tab-damages" data-panel="damages">
+      <p>Taiwan’s chip boom is putting strain on its power grid, and most of the bill is still hidden from the public. Taipower expects the semiconductor and AI industries to add enormous new demand by 2030, but only a small fraction of the AI data-center load announced so far is physically connected. Until now, the state utility and taxpayers have absorbed much of the cost, and Taipower has piled up hundreds of billions of Taiwan dollars in losses. Industrial users have faced much steeper rate increases than households, yet households still pay less than it costs to supply them. With a large government subsidy awaiting legislative approval, an industry representative has argued for freezing rates for households and traditional small businesses while giving high-tech industries a moderate increase. That leaves a question Taiwan hasn’t settled: should the industry driving demand pay more, or should ordinary ratepayers?</p>
+      <p>Water has been the sharpest test of who bears the burden. In the 2021 drought, irrigation was shut off on about a fifth of Taiwan’s irrigated farmland, and chipmakers were asked to cut water use by less than hair salons and car washes were. One commentator argues that farmers are paid to leave fields fallow drought after drought so water can keep flowing to science parks. A government water official responds that harvests would have been poor even with irrigation. The industry says it is doing its part: TSMC has built its own water recycling plant and, with other big chipmakers, has cut its water use. But the question of whether those protective measures are effective remains to be seen.</p>
+    </div>
+  </div>
+
+  <!-- RIGHT ("Damages"): graphic -->
+  <div class="chart" data-panel="damages">
+    <div class="chart-fig" style="width:100%">
+      <img class="chart-img" src="semi.jpg" alt="Thick smoke rising from an industrial plant beside a ship at sunset">
+    </div>
+  </div>
+
+  <!-- "Hear from the Farmers": a TV that plays two looping clips behind the TV picture.
+       K plays / pauses, SPACE switches channel (Shift+SPACE goes back, or press 1 / 2). Clicking the screen opens the link of the clip that is playing
+       (change a clip's link in its data-href). -->
+  <section class="tv-stage" id="tv-stage" role="tabpanel" aria-labelledby="tab-farmers" data-panel="farmers" hidden>
+    <div class="tv">
+      <img class="tv-frame" id="tv-frame" src="tv.png" alt="An old television set" draggable="false">
+      <a class="tv-screen" id="tv-screen" href="https://www.wusf.org/2023-04-19/epic-drought-in-taiwan-pits-farmers-against-high-tech-factories-for-water" target="_blank" rel="noopener">
+        <video id="clip1" src="clip1.mp4" data-href="https://www.wusf.org/2023-04-19/epic-drought-in-taiwan-pits-farmers-against-high-tech-factories-for-water" muted loop playsinline preload="auto"></video>
+        <video id="clip2" src="clip4.mov" data-href="https://www.wusf.org/2023-04-19/epic-drought-in-taiwan-pits-farmers-against-high-tech-factories-for-water" muted loop playsinline preload="auto" hidden></video>
+      </a>
+    </div>
+    <button class="tv-hint" id="tv-hint" type="button">Press K to play, SPACE to switch channels</button>
+    <p class="tv-status" id="tv-status" role="status" hidden></p>
+  </section>
+
+</main>
+
+<script src="costs.js"></script>
+</body>
+</html>

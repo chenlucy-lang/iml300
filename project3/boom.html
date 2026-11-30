@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en" class="history">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Boom: Who is it for?</title>
+<link rel="stylesheet" href="style.css">
+
+<!-- style.css is untouched. These rules only add what this page needs on top of it
+     (the three tab buttons, the dashboard, and the yellow hover highlight). -->
+<style>
+  /* tighten the gap under the title so the tabs sit close to it */
+  .copy h1{margin-bottom:clamp(20px,3.5vh,34px)}
+
+  /* ---------- Tabs ---------- */
+  .tabs{display:flex;flex-wrap:wrap;gap:clamp(14px,2.2vw,30px);margin:0 0 clamp(28px,5vh,50px)}
+  .tab{
+    font:inherit;font-size:13px;line-height:1;
+    color:#fff;background:transparent;
+    border:1px solid #fff;border-radius:0;
+    padding:11px 20px;cursor:pointer;
+  }
+  .tab:hover{background:#1f1f1f}
+  .tab[aria-selected="true"]{background:#4a4a4a;border-color:#cfcfcf}
+  .tab:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+  /* ---------- Yellow highlight in the copy (driven by hovering the graph) ---------- */
+  .hl{transition:color .2s ease}
+  .hl.lit{color:#ffd23f}
+
+  /* ---------- Dashboard (right column) ----------
+     Sits directly on the black page (no white card). Everything is recolored for a dark background:
+     bright blue for the data, light text, faint translucent panels and rules.
+     One type system for the whole dashboard:
+       --lab  = every label, note, chip and axis text (same size, same gray)
+       --val  = every big number (same weight and figure style)
+       h4     = every section title (same size, brighter, semibold)            */
+  .dash{
+    --blue:#6ea2ff;                         /* main data color: bright enough to glow on black */
+    --lab:10px;
+    --val:clamp(20px,1.9vw,26px);
+    --ink:var(--fg);                        /* near-white from style.css */
+    --sub:#b0b0b0;                          /* secondary text */
+    --rule:rgba(255,255,255,.16);           /* dividers and outlines */
+    --card:rgba(255,255,255,.07);           /* panel fill */
+    --card-hover:rgba(255,255,255,.14);
+    background:transparent;color:var(--ink);
+    padding:0;
+    font-family:"Inter",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    font-size:var(--lab);line-height:1.4;
+    font-variant-numeric:tabular-nums;
+  }
+  .dash .lab{font-size:var(--lab);line-height:1.4;color:var(--sub)}
+  .dash .val{font-size:var(--val);line-height:1.1;font-weight:500;letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
+  .dash h4{margin:0 0 10px;font-size:var(--lab);line-height:1.4;font-weight:600;color:var(--ink);letter-spacing:.01em}
+
+  /* hover / focus feedback for anything that lights up text */
+  .dash [data-hl]{transition:background-color .15s ease,filter .15s ease}
+  .dash [data-hl]:focus-visible{outline:2px solid #ffd23f;outline-offset:2px}
+
+  /* top row: four identical cards (equal widths, equal heights, values on one baseline) */
+  .dash .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr;gap:8px}
+  .dash .stat{
+    background:var(--card);border:1px solid var(--rule);border-radius:4px;
+    padding:10px 12px 11px;
+    display:flex;flex-direction:column;justify-content:space-between;gap:8px;
+    min-width:0;
+    container-type:inline-size;             /* lets the number scale to fit its card */
+  }
+  .dash .stat .lab{min-height:2.8em}        /* every label reserves two lines */
+  .dash .stat .val{font-size:clamp(15px,21cqw,26px)}
+  .dash .stat:hover{background:var(--card-hover)}
+
+  .dash .sec{margin-top:4px;padding:18px 0 20px;border-top:1px solid var(--rule)}
+  .dash .stats + .sec{margin-top:16px}
+
+  /* growth bars: three equal columns, labels in matching two-line slots */
+  .bars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;height:104px;border-bottom:1px solid rgba(255,255,255,.35)}
+  .bars .col{display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+  .bars .num{text-align:center;margin-bottom:4px;color:var(--ink);font-weight:500}
+  .bars .fill{height:0;transition:height .9s cubic-bezier(.2,.8,.2,1),filter .15s ease}
+  .bars .col:hover .fill{filter:brightness(1.18)}
+  .go .bars .fill{height:var(--h)}
+  .xlabels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:6px}
+  .xlabels span{text-align:center;min-height:2.8em}
+
+  /* foundry share bar */
+  .share{display:flex;gap:2px;height:24px}
+  .share .seg2{
+    flex:0 0 0;min-width:0;overflow:hidden;white-space:nowrap;
+    display:flex;align-items:center;padding-left:8px;
+    font-size:var(--lab);font-weight:700;color:#07101f;
+    transition:flex-basis .9s cubic-bezier(.2,.8,.2,1),filter .15s ease;
+  }
+  .share .seg2:hover{filter:brightness(1.2)}
+  .go .share .seg2{flex-basis:var(--w)}
+  .share-note{margin-top:8px}
+
+  /* waffle + big number */
+  .acct{display:flex;gap:18px;align-items:flex-start}
+  .waffle{display:grid;grid-template-columns:repeat(10,9px);gap:2px;flex:none}
+  .waffle i{width:9px;height:9px;background:rgba(255,255,255,.16);border-radius:1px;transition:background-color .25s ease}
+  .go .waffle i.f{background:var(--blue)}
+  .acct-text .lab{display:block}
+  .acct-text .val{display:block;margin:4px 0 6px}
+  .acct-text .desc{margin:0 0 10px;max-width:34em}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips span{background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:5px 9px;color:#e6e6e6}
+  .chips span:hover{background:var(--card-hover)}
+
+  /* tourism graphic on "The Bad" tab: scales to the column, never taller than the screen */
+  .chart-img{display:block;width:100%;height:auto;max-height:80vh;object-fit:contain}
+
+  /* empty chart slot for tabs that don't have a graphic yet */
+  .dash-empty{border:1px dashed #555;color:#a8a8a8;padding:48px 24px;text-align:center;font-size:13px}
+
+  [hidden]{display:none!important}
+
+  @media (prefers-reduced-motion:reduce){
+    .hl,.bars .fill,.share .seg2,.waffle i{transition:none}
+  }
+  @media (max-width:520px){
+    .dash .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+</style>
+</head>
+<body>
+
+<a class="back" href="index.html">← Back</a>
+
+<main class="page">
+
+  <!-- LEFT: title, tabs, copy -->
+  <div class="copy">
+    <h1>The Boom: Who is it for?</h1>
+
+    <div class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab" role="tab" id="tab-good" aria-selected="true" aria-controls="copy-good" data-tab="good">The “Good”</button>
+      <button class="tab" role="tab" id="tab-bad" aria-selected="false" aria-controls="copy-bad" data-tab="bad" tabindex="-1">The “Bad”</button>
+    </div>
+
+    <!-- Each <span class="hl" data-hl="..."> lights up yellow when the matching part of the graph is hovered -->
+    <div class="body" id="copy-good" role="tabpanel" aria-labelledby="tab-good" data-panel="good">
+      <p>Taiwan is in the middle of one of the strongest economic surges in its modern history. <span class="hl" data-hl="growth">The economy grew 8.68% in 2025, its fastest rate in 15 years.</span> <span class="hl" data-hl="exports">Statistics have shown that exports of goods and services jumped 35.25% in the quarter, driven by AI and related infrastructure.</span> <span class="hl" data-hl="ict">Semiconductors and ICT products now make up 78.5% of Taiwan’s exports.</span></p>
+      <p>At the center of it all is TSMC. <span class="hl" data-hl="tsmc">In the second quarter of 2026, the company earned nearly $40.2 billion, up 12.1% from the previous quarter, and captured 72.5% of global <span class="hl" data-hl="foundry">foundry revenue</span>.</span></p>
+      <p>The gains are also reaching households. Tech salaries run nearly double the national average, and a surging stock market has drawn in millions of ordinary investors. <span class="hl" data-hl="taiex">The TAIEX rose almost 60% in the first half of 2026,</span> and <span class="hl" data-hl="accounts">trading accounts hit a record 14.83 million at the end of October. That is more than six in ten Taiwanese, though some people hold more than one account.</span> <span class="hl" data-hl="over60">People over 60 added the most accounts in the first half, and they now hold more accounts than any other age group.</span> Taiwan’s boom is increasingly a national stock-market story as well as an industrial one.</p>
+    </div>
+
+    <div class="body" id="copy-bad" role="tabpanel" aria-labelledby="tab-bad" data-panel="bad" hidden>
+      <p>Taiwan’s boom is concentrated in a small corner of the economy. Chip makers employ only about 300,000 of Taiwan’s 11 million workers, yet they generate most of the growth. They also pull money, talent and attention away from other industries, and economists warn that this is splitting Taiwan into two economies.</p>
+      <p>Outside the boom, many people are struggling. Revenue in non-electronics manufacturing fell 9.1%; tourism is weak. For instance, in Alishan (one of the most iconic tourist attractions in the country), more than half the shops are closed or empty. A report from the Global Taiwan Institute found that Taiwan’s inbound tourism remains below pre-pandemic levels, reaching 8.57 million foreign arrivals in 2025 compared to an impressive peak of 11.8 million back in 2019.</p>
+      <p>Prices are rising, with higher costs for housing, electricity, electronics and oil, while pay isn’t keeping up. The disparity is apparent. A few very high earners pull the average up, so most people fall below it. The central bank has warned that averages can hide a lopsided economy.</p>
+    </div>
+
+  </div>
+
+  <!-- RIGHT: dashboard (every part with data-hl lights up its sentence on the left) -->
+  <div class="chart">
+    <div class="chart-fig" style="width:100%">
+
+      <div class="dash" id="dash" data-panel="good" aria-label="Taiwan economy dashboard">
+
+        <div class="stats">
+          <div class="stat" data-hl="growth" tabindex="0"><span class="lab">GDP growth, 2025</span><span class="val">8.68%</span></div>
+          <div class="stat" data-hl="growth" tabindex="0"><span class="lab">GDP growth, Q1 2026</span><span class="val">13.69%</span></div>
+          <div class="stat" data-hl="exports" tabindex="0"><span class="lab">Real exports, Q1 2026</span><span class="val">+35.25%</span></div>
+          <div class="stat" data-hl="ict" tabindex="0"><span class="lab">Chips + ICT share of exports</span><span class="val">78.5%</span></div>
+        </div>
+
+        <div class="sec">
+          <h4>Growth is accelerating (GDP, year on year)</h4>
+          <div class="bars">
+            <div class="col" data-hl="growth" tabindex="0"><div class="num lab">8.4%</div><div class="fill" style="--h:61%;background:#35528f"></div></div>
+            <div class="col" data-hl="growth" tabindex="0"><div class="num lab">12.7%</div><div class="fill" style="--h:93%;background:#4f7fe0"></div></div>
+            <div class="col" data-hl="growth" tabindex="0"><div class="num lab">13.7%</div><div class="fill" style="--h:100%;background:var(--blue)"></div></div>
+          </div>
+          <div class="xlabels lab"><span>Q3 2025</span><span>Q4 2025</span><span>Q1 2026<br>(fastest since 1987)</span></div>
+        </div>
+
+        <div class="sec">
+          <h4>Who makes the world’s chips for others? Foundry revenue share, Q2 2026</h4>
+          <div class="share" role="group" aria-label="TSMC 72.5 percent of foundry revenue; Samsung 5.9, SMIC 5.4, UMC 3.9, GlobalFoundries 3.2, others 9.1">
+            <div class="seg2" data-hl="tsmc" tabindex="0" style="--w:72.5%;background:var(--blue)">TSMC 72.5%</div>
+            <div class="seg2" data-hl="foundry" tabindex="0" style="--w:5.9%;background:#8c8c8c"></div>
+            <div class="seg2" data-hl="foundry" tabindex="0" style="--w:5.4%;background:#767676"></div>
+            <div class="seg2" data-hl="foundry" tabindex="0" style="--w:3.9%;background:#626262"></div>
+            <div class="seg2" data-hl="foundry" tabindex="0" style="--w:3.2%;background:#505050"></div>
+            <div class="seg2" data-hl="foundry" tabindex="0" style="--w:9.1%;background:#404040"></div>
+          </div>
+          <div class="share-note lab" data-hl="foundry" tabindex="0">Everyone else: Samsung 5.9% · SMIC 5.4% · UMC 3.9% · GlobalFoundries 3.2% · others 9.1%</div>
+        </div>
+
+        <div class="sec">
+          <h4>Stock trading accounts, end of October 2026</h4>
+          <div class="acct">
+            <div class="waffle" id="waffle" data-hl="accounts" tabindex="0" role="img" aria-label="Over 6 in 10 Taiwanese hold a trading account"></div>
+            <div>
+              <div class="acct-text" data-hl="accounts" tabindex="0">
+                <span class="val">14.83M</span>
+                <p class="desc lab">Over 6 in 10 Taiwanese (each square is about 1 in 100; some people hold several accounts)</p>
+              </div>
+              <div class="chips lab">
+                <span data-hl="taiex" tabindex="0">TAIEX +56% so far in 2026</span>
+                <span data-hl="over60" tabindex="0">Over-60s: 4.28M accounts, the largest group</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <img class="chart-img" data-panel="bad" src="tourist.jpeg" alt="Chart of Taiwan’s inbound tourism: 8.57 million foreign arrivals in 2025 versus a peak of 11.8 million in 2019" hidden>
+
+    </div>
+  </div>
+
+</main>
+
+<script src="boom.js"></script>
+</body>
+</html>
