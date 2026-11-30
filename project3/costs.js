@@ -26,7 +26,8 @@
   }
 
   videos.forEach(function (v) {
-    v.muted = true;                                 // muted clips are allowed to play without a click
+    v.muted = false;                                // sound on (playback only starts from a key press, which browsers allow)
+    v.volume = 1;
     v.addEventListener('error', function () {
       say(describe(v, 'the file is missing or this browser can’t play its format. Try an H.264 .mp4.'));
     });
@@ -63,28 +64,41 @@
 
   function stopAll() { videos.forEach(function (v) { v.pause(); }); }
 
+  // M mutes / unmutes the sound
+  function toggleMute() {
+    var m = !videos[0].muted;
+    videos.forEach(function (v) { v.muted = m; });
+  }
+
   // K starts the clips; pressing K again pauses them
   function togglePlay() {
     playing = !playing;
     if (playing) play(videos[current]); else videos[current].pause();
   }
 
-  // K = play / pause, SPACE = next channel, Shift+SPACE = previous channel, 1 / 2 = jump to that channel
+  // K = play / pause, SPACE = next channel, Shift+SPACE = previous channel, 1 / 2 = jump to that channel, M = mute.
+  // Keys are matched by their physical position (e.code), not the letter they type (e.key), so they
+  // still work when a non-English input method is active (those report e.key as "Process").
   document.addEventListener('keydown', function (e) {
     if (!onTv) return;
-    if (e.code === 'Space' || e.key === ' ') {
+    var code = e.code, key = (e.key || '').toLowerCase();
+    if (code === 'Space' || key === ' ') {
       e.preventDefault();                           // no page scroll, no button click
       if (!e.repeat) { if (e.shiftKey) prevChannel(); else nextChannel(); }
       return;
     }
-    if ((e.key === 'k' || e.key === 'K') && !e.metaKey && !e.ctrlKey && !e.altKey) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (code === 'KeyK' || key === 'k') {
       if (!e.repeat) togglePlay();
       return;
     }
-    var n = parseInt(e.key, 10);
-    if (!e.metaKey && !e.ctrlKey && !e.altKey && n >= 1 && n <= videos.length && n - 1 !== current) {
-      showChannel(n - 1, true);
+    if (code === 'KeyM' || key === 'm') {
+      if (!e.repeat) toggleMute();
+      return;
     }
+    var m = /^(?:Digit|Numpad)([0-9])$/.exec(code);
+    var n = m ? parseInt(m[1], 10) : parseInt(key, 10);
+    if (n >= 1 && n <= videos.length && n - 1 !== current) showChannel(n - 1, true);
   });
   document.addEventListener('keyup', function (e) {
     if (onTv && (e.code === 'Space' || e.key === ' ')) e.preventDefault();

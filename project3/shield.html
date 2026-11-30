@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" class="history">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Geopolitics: Shield or Pressure?</title>
+<link rel="stylesheet" href="style.css">
+
+<!-- style.css is untouched. These rules only add what this page needs on top of it
+     (a slightly smaller title so it fits on two lines, the sketch and its controls; the caption uses style.css). -->
+<style>
+  /* title: two lines, same size as the other subpages that have long titles */
+  .copy h1{
+    max-width:none;
+    font-size:clamp(28px,2.9vw,42px);
+    margin-bottom:clamp(24px,4vh,44px);
+  }
+
+  /* the p5 sketch: fills the right column (up to 800px). shield.js puts the canvas, legend and
+     sliders inside #shield-sketch, so the controls are styled here for the dark page. */
+  .chart .chart-fig{max-width:800px;margin:0 auto}   /* sketch and caption share one column */
+  .chart .sketch{width:100%;font-family:inherit;color:var(--fg)}
+  .sketch canvas{display:block;max-width:100%;height:auto!important}
+
+  .shield-legend{margin:14px 0 10px;font-size:13px;line-height:1.9;color:var(--fg)}
+  .shield-row{display:flex;align-items:center;gap:14px;margin:8px 0;font-size:14px;color:var(--fg)}
+  .shield-row span{flex:0 0 min(260px,46%)}
+  .shield-row input[type=range]{flex:1;min-width:0;accent-color:#356BB3}
+
+  /* the credit link keeps the caption's color and breaks anywhere so the long URL never overflows */
+  .caption a{color:inherit;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+  .caption a:hover,.caption a:focus-visible{text-decoration-thickness:2px}
+</style>
+</head>
+<body>
+
+<a class="back" href="index.html">← Back</a>
+
+<main class="page">
+
+  <!-- LEFT: title and copy -->
+  <div class="copy">
+    <h1>The Geopolitics: Shield<br>or Pressure?</h1>
+
+    <div class="body">
+      <p>The “silicon shield” is the idea that Taiwan makes so many of the world’s most important chips that attacking it would hurt everyone, including the attacker. Bloomberg Economics estimates a blockade of Taiwan would cost the global economy, China included, about $5 trillion in its first year. Supporters say the shield works because it ties US and Taiwanese interests together, and surveys show most people in Taiwan believe this. Skeptics say that making war expensive is not the same as guaranteeing the US will step in, and point out that Washington has long avoided saying exactly how it would respond to a crisis.</p>
+      <p>Recent events have fueled the debate. In January, the US and Taiwan struck a deal that cut US tariffs on Taiwanese goods to no more than 15% in exchange for at least $250 billion in Taiwanese investment in the US, with up to $250 billion in credit guarantees from Taiwan’s government to support it. Some worry that moving chip production to the US weakens the shield: one poll found most Taiwanese think so, but TSMC and the government say its most advanced technology will stay in Taiwan.</p>
+      <p>Arms sales add to the doubt. After a summit with China’s leader in May, the US paused a record $14 billion arms package, and Trump called such sales a bargaining chip. As of late September, the package was still stuck. Defenders of the pause argue that Taiwan is still the biggest foreign buyer of approved US arms and that waiting can give Washington more leverage.</p>
+    </div>
+  </div>
+
+  <!-- RIGHT: interactive sketch (drawn by shield.js; p5.js creates the canvas and controls inside this box) -->
+  <div class="chart">
+    <figure class="chart-fig">
+      <div class="sketch" id="shield-sketch"></div>
+      <figcaption class="caption">
+        <p>The circles are a picture of the silicon shield debate: blue shows how much leverage Taiwan’s chips give, yellow shows how solid US backing is, and red shows uncertainty and pressure. As you move the sliders, the mix of colors shifts and the circles spin faster when US support is unclear, so you can see how chips alone may not be enough if the US commitment is uncertain.</p>
+        <p>Visualization derived from <a href="https://openprocessing.org/@garabatospr/2989365" target="_blank" rel="noopener">https://openprocessing.org/@garabatospr/2989365</a></p>
+      </figcaption>
+    </figure>
+  </div>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+<script src="shield.js"></script>
+</body>
+</html>
