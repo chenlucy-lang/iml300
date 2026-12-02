@@ -6,17 +6,14 @@
 <title>The Hands Behind the Chips</title>
 <link rel="stylesheet" href="style.css">
 
-<!-- style.css is untouched. These rules only add what this page needs on top of it
-     (a one-column layout, the bag with the five items that come out from under it, and the story pop-ups). -->
 <style>
-  /* one column: title, then the bag */
+
   .page{
     grid-template-columns:minmax(0,1fr);
     align-content:start;align-items:start;
     gap:clamp(8px,3vh,32px);
   }
 
-  /* title: same size as the other subpages, kept on one line on desktop */
   .copy h1{
     max-width:none;
     font-size:clamp(28px,2.9vw,42px);
@@ -26,17 +23,14 @@
     .copy h1{white-space:nowrap}
   }
 
-  /* ---------- The bag and its items ----------
-     --bag-w is the bag's width; everything is positioned as a % of it, so the whole
-     arrangement scales together. story.js sets --shift (how far the bag slides down
-     to make room for the items above it) once it knows the bag's height. */
+  /* BAGGGGG */
   .scene{
     --bag-w:clamp(240px,min(34vw,56vh),480px);
     --shift:0px;
     position:relative;
     width:var(--bag-w);
     margin:0 auto;
-    padding-bottom:var(--shift);              /* reserves room for the bag's slide */
+    padding-bottom:var(--shift);              
   }
   .rig{
     position:relative;
@@ -45,7 +39,7 @@
   .scene.open .rig{transform:translateY(var(--shift))}
 
   .bag{
-    position:relative;z-index:2;              /* in front of the items */
+    position:relative;z-index:2;        
     display:block;width:100%;
     margin:0;padding:0;border:0;background:none;
     cursor:pointer;
@@ -54,11 +48,8 @@
   .bag:focus-visible{outline:2px solid #fff;outline-offset:6px}
   .bag img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
 
-  /* items wait hidden behind the bag's middle, then travel out to their spots.
-     left/top = where the item's center ends up, as a % of the bag's width/height.
-     Each item is a button (so it can be clicked or tabbed to) wrapping its picture. */
   .item{
-    position:absolute;z-index:1;              /* behind the bag */
+    position:absolute;z-index:1;             
     left:50%;top:42%;
     width:var(--w);
     margin:0;padding:0;border:0;background:none;
@@ -83,7 +74,7 @@
   }
   .scene.open .item:hover{filter:brightness(1.18)}
   .item:focus-visible{outline:2px solid #fff;outline-offset:6px}
-  /* closing: no stagger, items slide back in quickly */
+
   .scene:not(.open) .item{--d:0s!important;transition-duration:.45s,.45s,.45s,.3s}
 
   .i1{--x:-15%; --y:1%;   --w:37%;  --d:.00s}  /* boarding pass */
@@ -92,9 +83,7 @@
   .i4{--x:97%;  --y:-1%;  --w:11.5%;--d:.21s}  /* chip */
   .i5{--x:119%; --y:25%;  --w:28%;  --d:.28s}  /* phone */
 
-  /* ---------- Story reader ----------
-     Clicking an item fades this in over the page: the page behind is blurred and darkened and the
-     matching story is centered on top. Clicking anywhere (or pressing Esc) fades it out again. */
+  
   .reader{
     position:fixed;inset:0;z-index:50;
     display:flex;overflow-y:auto;
@@ -162,7 +151,6 @@
 
 </main>
 
-<!-- The five stories. story.js fills the pop-up with the one that matches the item that was clicked. -->
 <div class="reader" id="reader" role="dialog" aria-modal="true" aria-label="Story" tabindex="-1" hidden>
 
   <article data-story="1" hidden>

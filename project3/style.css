@@ -1,11 +1,4 @@
-/* =====================================================================
-   ONE stylesheet for every page.
-   - Shared styles first (colors, font, back link).
-   - HOME page styles are the default (no class needed).
-   - HISTORY page styles are scoped to <html class="history">.
-   ===================================================================== */
 
-/* ---------- Shared ---------- */
 :root{
   color-scheme:dark;
   --bg:#000;
@@ -28,14 +21,11 @@ body{
   font-family:"Inter",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
 }
 
-/* Mouse pointer: a bright green circle on every page, over everything (links, buttons, the chip,
-   the TV, sliders). 24px SVG with a faint dark rim so it still shows over light areas; the two 12s
-   are the click point (the circle's center). To recolor, swap %2339ff14 (that is #39ff14). */
+
 html, body, *, *::before, *::after{
   cursor:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><circle cx='12' cy='12' r='9' fill='%2339ff14' stroke='black' stroke-opacity='.55' stroke-width='1.5'/></svg>") 12 12, auto !important;
 }
 
-/* "← Back" link (used on subpages) */
 .back{
   position:fixed;top:20px;left:24px;z-index:5;
   color:var(--muted);text-decoration:none;
@@ -44,13 +34,6 @@ html, body, *, *::before, *::after{
 }
 .back:hover,.back:focus-visible{color:#fff;background:rgba(255,255,255,.08);outline:none}
 
-
-/* =====================================================================
-   HOME PAGE (default; applies to any page that is not html.history)
-   ===================================================================== */
-
-/* Lock the page to exactly one screen: no scrolling at all.
-   Black lives on <html> only, so the map canvas can show above it. */
 html:not(.history){
   height:100%;
   overflow:hidden;
@@ -86,7 +69,6 @@ nav{
 }
 nav .links{display:flex;align-items:center;justify-content:center;flex:none}
 
-/* 半导体 in the middle; hover slides it left and reveals the English title */
 nav .semi{
   display:flex;align-items:center;
   color:var(--fg);text-decoration:none;
@@ -107,8 +89,7 @@ nav .semi .en{flex:none;font-size:.9em;letter-spacing:.2px;color:var(--muted)}
 nav .semi:hover .reveal,
 nav .semi:focus-visible .reveal{max-width:26em;opacity:1}
 
-/* Main area takes all leftover height and centers the chip in it
-   (".page" is the history page's <main>, so it is excluded here) */
+
 body > main:not(.page){
   position:relative;z-index:2;
   flex:1;min-height:0;
@@ -117,7 +98,6 @@ body > main:not(.page){
   display:flex;flex-direction:column;justify-content:center;
 }
 
-/* Stage wraps the chip + its pop-up callouts (callouts are positioned against it) */
 .stage{
   position:relative;
   display:flex;flex-direction:column;
@@ -125,7 +105,6 @@ body > main:not(.page){
   margin:0 auto;
 }
 
-/* Image card: tilts and shines (driven by main.js); click toggles callouts */
 .card{
   position:relative;
   border-radius:6px;overflow:hidden;
@@ -158,11 +137,7 @@ body > main:not(.page){
 }
 .card.active::after{opacity:1}
 
-/* ---------- Pop-up callouts ---------- */
-/* The chip image has transparent padding around the green board, so this box is
-   inset to match the board itself. Callout left/top percentages are then measured
-   against the board, which keeps every dot on the green part.
-   If a dot ever sits slightly off, nudge these four numbers. */
+
 .callouts{
   position:absolute;
   left:11.7%;right:11.8%;top:10.5%;bottom:11.4%;
@@ -196,7 +171,6 @@ body > main:not(.page){
   transition:opacity .3s ease,transform .3s ease;
 }
 
-/* The History label is a link to history.html (clickable only while labels are open) */
 a.lbl{text-decoration:none;color:#fff}
 .stage.open a.lbl{pointer-events:auto;cursor:pointer}
 .stage.open a.lbl:hover{text-decoration:underline;text-underline-offset:3px}
@@ -251,9 +225,6 @@ a.lbl{text-decoration:none;color:#fff}
 @keyframes slide{to{transform:translateX(calc(-50% - 9px))}}
 
 
-/* =====================================================================
-   HISTORY PAGE  (html.history)
-   ===================================================================== */
 .history body{
   min-height:100vh;
   background:var(--bg);
@@ -272,7 +243,6 @@ a.lbl{text-decoration:none;color:#fff}
   padding:clamp(72px,10vh,120px) clamp(28px,6vw,96px) clamp(48px,8vh,96px);
 }
 
-/* Title: large, light weight, wraps to three lines */
 .copy h1{
   margin:0 0 clamp(28px,5vh,52px);
   max-width:9em;
@@ -283,7 +253,6 @@ a.lbl{text-decoration:none;color:#fff}
   color:var(--fg);
 }
 
-/* Body copy: narrow column, small type, tight leading, one blank line between paragraphs */
 .copy .body{
   max-width:30em;
   font-size:clamp(13px,1.05vw,15.5px);
@@ -337,10 +306,6 @@ a.lbl{text-decoration:none;color:#fff}
 #treemap .leaf text{pointer-events:none;fill:#fff}
 #treemap .group-label{pointer-events:none;fill:#fff;font-weight:700}
 
-
-/* =====================================================================
-   Responsive + reduced motion (all pages)
-   ===================================================================== */
 @media (prefers-reduced-motion:reduce){
   .track{animation:none}
   nav .semi .reveal{transition:none}
