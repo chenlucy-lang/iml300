@@ -28,6 +28,13 @@ body{
   font-family:"Inter",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
 }
 
+/* Mouse pointer: a bright green circle on every page, over everything (links, buttons, the chip,
+   the TV, sliders). 24px SVG with a faint dark rim so it still shows over light areas; the two 12s
+   are the click point (the circle's center). To recolor, swap %2339ff14 (that is #39ff14). */
+html, body, *, *::before, *::after{
+  cursor:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><circle cx='12' cy='12' r='9' fill='%2339ff14' stroke='black' stroke-opacity='.55' stroke-width='1.5'/></svg>") 12 12, auto !important;
+}
+
 /* "← Back" link (used on subpages) */
 .back{
   position:fixed;top:20px;left:24px;z-index:5;

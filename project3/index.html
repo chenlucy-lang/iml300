@@ -5,6 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Project 3</title>
 <link rel="stylesheet" href="style.css">
+
+<!-- style.css is untouched. These rules only style the pictures in the scrolling strip at the bottom. -->
+<style>
+  .track a.tile{
+    flex:none;display:block;
+    height:clamp(60px,12vh,116px);          /* same height the gray rectangles had */
+    border-radius:6px;overflow:hidden;line-height:0;
+    transition:filter .25s ease;
+  }
+  .track a.tile img{display:block;height:100%;width:auto;max-width:none;user-select:none;-webkit-user-drag:none}
+  .track a.tile:hover,.track a.tile:focus-visible{filter:brightness(1.15)}
+  .track a.tile:focus-visible{outline:2px solid #fff;outline-offset:2px}
+</style>
 </head>
 <body>
 <canvas id="bg" aria-hidden="true" style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none"></canvas>
@@ -45,16 +58,16 @@
         <a class="lbl" href="boom.html" tabindex="-1">The Boom: Who<br>is this all for?</a>
       </div>
 
-      <div class="co c3" style="left:7.3%;top:70.5%;--i:2" aria-hidden="true">
+      <div class="co c3" style="left:7.3%;top:70.5%;--i:2">
         <i class="dot"></i>
         <i class="seg h s1"></i>
-        <span class="lbl">The geopolitics: shield<br>or pressure?</span>
+        <a class="lbl" href="shield.html" tabindex="-1">The geopolitics: shield<br>or pressure?</a>
       </div>
 
-      <div class="co c4" style="left:94.6%;top:68.6%;--i:3" aria-hidden="true">
+      <div class="co c4" style="left:94.6%;top:68.6%;--i:3">
         <i class="dot"></i>
         <i class="seg h s1"></i>
-        <span class="lbl">The Hands<br>Behind the Chips</span>
+        <a class="lbl" href="story.html" tabindex="-1">The Hands<br>Behind the Chips</a>
       </div>
 
       <div class="co c5" style="left:38.4%;top:84%;--i:4">
@@ -71,5 +84,6 @@
 <div class="strip"><div class="track" id="track"></div></div>
 
 <script src="main.js"></script>
+<script src="strip.js"></script>
 </body>
 </html>

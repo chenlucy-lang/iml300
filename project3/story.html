@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en" class="history">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Hands Behind the Chips</title>
+<link rel="stylesheet" href="style.css">
+
+<!-- style.css is untouched. These rules only add what this page needs on top of it
+     (a one-column layout, the bag with the five items that come out from under it, and the story pop-ups). -->
+<style>
+  /* one column: title, then the bag */
+  .page{
+    grid-template-columns:minmax(0,1fr);
+    align-content:start;align-items:start;
+    gap:clamp(8px,3vh,32px);
+  }
+
+  /* title: same size as the other subpages, kept on one line on desktop */
+  .copy h1{
+    max-width:none;
+    font-size:clamp(28px,2.9vw,42px);
+    margin:0;
+  }
+  @media (min-width:700px){
+    .copy h1{white-space:nowrap}
+  }
+
+  /* ---------- The bag and its items ----------
+     --bag-w is the bag's width; everything is positioned as a % of it, so the whole
+     arrangement scales together. story.js sets --shift (how far the bag slides down
+     to make room for the items above it) once it knows the bag's height. */
+  .scene{
+    --bag-w:clamp(240px,min(34vw,56vh),480px);
+    --shift:0px;
+    position:relative;
+    width:var(--bag-w);
+    margin:0 auto;
+    padding-bottom:var(--shift);              /* reserves room for the bag's slide */
+  }
+  .rig{
+    position:relative;
+    transition:transform .8s cubic-bezier(.2,.8,.2,1);
+  }
+  .scene.open .rig{transform:translateY(var(--shift))}
+
+  .bag{
+    position:relative;z-index:2;              /* in front of the items */
+    display:block;width:100%;
+    margin:0;padding:0;border:0;background:none;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .bag:focus-visible{outline:2px solid #fff;outline-offset:6px}
+  .bag img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
+
+  /* items wait hidden behind the bag's middle, then travel out to their spots.
+     left/top = where the item's center ends up, as a % of the bag's width/height.
+     Each item is a button (so it can be clicked or tabbed to) wrapping its picture. */
+  .item{
+    position:absolute;z-index:1;              /* behind the bag */
+    left:50%;top:42%;
+    width:var(--w);
+    margin:0;padding:0;border:0;background:none;
+    line-height:0;
+    transform:translate(-50%,-50%) scale(.3);
+    opacity:0;
+    pointer-events:none;                      /* not clickable until the bag is open */
+    -webkit-tap-highlight-color:transparent;
+    transition:
+      left .75s cubic-bezier(.2,.9,.25,1.15) var(--d),
+      top .75s cubic-bezier(.2,.9,.25,1.15) var(--d),
+      transform .75s cubic-bezier(.2,.9,.25,1.15) var(--d),
+      opacity .25s ease var(--d);
+  }
+  .item img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
+  .scene.open .item{
+    left:var(--x);top:var(--y);
+    transform:translate(-50%,-50%) scale(1);
+    opacity:1;
+    pointer-events:auto;
+    cursor:pointer;
+  }
+  .scene.open .item:hover{filter:brightness(1.18)}
+  .item:focus-visible{outline:2px solid #fff;outline-offset:6px}
+  /* closing: no stagger, items slide back in quickly */
+  .scene:not(.open) .item{--d:0s!important;transition-duration:.45s,.45s,.45s,.3s}
+
+  .i1{--x:-15%; --y:1%;   --w:37%;  --d:.00s}  /* boarding pass */
+  .i2{--x:20%;  --y:-23%; --w:7.5%; --d:.07s}  /* keys */
+  .i3{--x:64%;  --y:-25%; --w:39%;  --d:.14s}  /* banknotes and coins */
+  .i4{--x:97%;  --y:-1%;  --w:11.5%;--d:.21s}  /* chip */
+  .i5{--x:119%; --y:25%;  --w:28%;  --d:.28s}  /* phone */
+
+  /* ---------- Story reader ----------
+     Clicking an item fades this in over the page: the page behind is blurred and darkened and the
+     matching story is centered on top. Clicking anywhere (or pressing Esc) fades it out again. */
+  .reader{
+    position:fixed;inset:0;z-index:50;
+    display:flex;overflow-y:auto;
+    padding:clamp(24px,6vh,72px) 24px;
+    background:rgba(0,0,0,.6);
+    -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+    opacity:0;
+    transition:opacity .4s ease;
+    cursor:pointer;
+    outline:none;
+  }
+  .reader.show{opacity:1}
+  .reader article{
+    margin:auto;                              /* centers it, and still scrolls if it is taller than the screen */
+    width:100%;max-width:38em;
+    font-size:clamp(15px,1.3vw,18px);line-height:1.55;
+    color:var(--fg);
+    transform:translateY(12px);
+    transition:transform .5s cubic-bezier(.2,.8,.2,1);
+  }
+  .reader.show article{transform:none}
+  .reader h2{
+    margin:0 0 1em;
+    font-weight:400;
+    font-size:clamp(26px,2.6vw,38px);line-height:1.15;
+    letter-spacing:-.01em;
+  }
+  .reader p{margin:0 0 1.1em}
+  .reader p:last-child{margin-bottom:0}
+
+  [hidden]{display:none!important}
+
+  @media (prefers-reduced-motion:reduce){
+    .rig,.item,.reader,.reader article{transition:none}
+  }
+</style>
+</head>
+<body>
+
+<a class="back" href="index.html">← Back</a>
+
+<main class="page">
+
+  <div class="copy">
+    <h1>The Hands Behind the Chips</h1>
+  </div>
+
+  <div class="chart">
+    <!-- Click the bag: the five items (1.png to 5.png, left to right) come out from under it.
+         Click an item to read its story. -->
+    <div class="scene" id="scene">
+      <div class="rig">
+        <button class="item i1" type="button" data-story="1" aria-label="Read: The Departure" disabled><img src="1.png" alt="An airline boarding pass" draggable="false"></button>
+        <button class="item i2" type="button" data-story="2" aria-label="Read: The Arrival" disabled><img src="2.png" alt="A set of keys" draggable="false"></button>
+        <button class="item i3" type="button" data-story="3" aria-label="Read: The Machine" disabled><img src="3.png" alt="New Taiwan dollar banknotes and coins" draggable="false"></button>
+        <button class="item i4" type="button" data-story="4" aria-label="Read: The Breaking Point" disabled><img src="4.png" alt="A microchip" draggable="false"></button>
+        <button class="item i5" type="button" data-story="5" aria-label="Read: The Invisible Hands" disabled><img src="5.png" alt="A smartphone" draggable="false"></button>
+
+        <button class="bag" id="bag" type="button" aria-expanded="false" aria-label="Open the bag">
+          <img src="bag.png" alt="A black duffel bag" draggable="false">
+        </button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- The five stories. story.js fills the pop-up with the one that matches the item that was clicked. -->
+<div class="reader" id="reader" role="dialog" aria-modal="true" aria-label="Story" tabindex="-1" hidden>
+
+  <article data-story="1" hidden>
+    <h2>The Departure</h2>
+    <p>Pearl left her small coastal town in Batangas with a suitcase, a backpack, and a photograph of her two children tucked into her passport. She had been promised a well-paying job at a semiconductor factory in Taiwan. With the world demanding more smartphones, computers, and artificial intelligence, there was supposedly no shortage of opportunity.</p>
+    <p>At the airport, she hugged her children goodbye.</p>
+    <p>“When I come back, things will be better,” she promised.</p>
+    <p>She spent the entire flight imagining the life she could give them.</p>
+  </article>
+
+  <article data-story="2" hidden>
+    <h2>The Arrival</h2>
+    <p>There was little time to admire Taiwan. Upon arrival, Pearl and several other Filipino workers were ushered into a van and taken to a dormitory. Her new home was a cramped room shared with three strangers.</p>
+    <p>Two days later, she began her first overnight shift.</p>
+    <p>Under the harsh fluorescent lights of the factory, Pearl fed thousands of tiny semiconductor components into a cleaning machine. She had twelve hours to meet her production quota. Every movement was monitored, every mistake reprimanded.</p>
+    <p>By the time she returned to her dormitory, the sun was already rising.</p>
+  </article>
+
+  <article data-story="3" hidden>
+    <h2>The Machine</h2>
+    <p>Twelve-hour shifts occasionally became sixteen. Her supervisor shouted whenever she fell behind, calling her incompetent in front of the other workers.<br>She noticed that her Taiwanese colleagues were often given less demanding tasks. When a typhoon approached, they were permitted to return home while Pearl and the other migrant workers were ordered to stay.</p>
+    <p>Refusing meant risking her job. Losing her job meant potentially being sent home.</p>
+    <p>At the end of the month, her paycheck amounted to less than $650. She stared at the number, calculating how much she could send to her children.<br>That evening, her daughter called to ask how Taiwan was.</p>
+    <p>“It’s wonderful here,” Pearl replied.</p>
+  </article>
+
+  <article data-story="4" hidden>
+    <h2>The Breaking Point</h2>
+    <p>Months passed. Pearl began measuring time not in days but in production quotas. Her hands ached, her sleep grew shorter, and the thought of returning to the factory filled her with dread.</p>
+    <p>One morning, after another humiliating encounter with her supervisor, she finally filed a complaint.</p>
+    <p>She had believed that someone would listen. Instead, she was pressured to resign.</p>
+    <p>The job she had crossed an ocean for was gone. She packed the same suitcase she had arrived with and found temporary refuge at a shelter for migrant workers.<br>For the first time in months, she slept through the night.</p>
+  </article>
+
+  <article data-story="5" hidden>
+    <h2>The Invisible Hands</h2>
+    <p>Thousands of miles away, people unboxed their newest smartphones. Technology companies celebrated breakthroughs in artificial intelligence. Advertisements promised a faster, smarter, and more connected future.</p>
+    <p>Somewhere inside those machines were components Pearl might have handled.</p>
+    <p>Nobody would know her name, the hours she had worked, or the children she had left behind. Nobody would see the dormitory where she cried herself to sleep.</p>
+    <p>The world celebrated the extraordinary capabilities of its newest technologies, yet rarely questioned the conditions under which they were made.</p>
+    <p>For Pearl, the future everyone else was so excited about had come at the expense of her present.</p>
+  </article>
+
+</div>
+
+<script src="story.js"></script>
+</body>
+</html>
