@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tiny House Tycoon &mdash; Lucy Chen</title>
+  <link rel="stylesheet" href="style1.css">
+</head>
+<body>
+
+  <nav class="elevator" aria-label="Primary">
+    <div class="track">
+      <div class="rail"><div class="progress"></div></div>
+      <ul class="line">
+        <li style="--x: 26%">
+          <a class="stop" href="index.html#work">
+            <span class="btn">1</span><span class="label">work</span>
+          </a>
+        </li>
+        <li style="--x: 50%">
+          <a class="stop active" href="index.html#sandbox" aria-current="true">
+            <span class="btn">2</span><span class="label">sandbox</span>
+          </a>
+        </li>
+        <li style="--x: 74%">
+          <a class="stop" href="about.html">
+            <span class="btn">3</span><span class="label">about</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="page">
+
+    <!-- Left column: same fixed sidebar as the main page -->
+    <aside class="sidebar">
+      <h2 class="project-title"><span class="strong">Tiny House Tycoon</span></h2>
+      <p class="desc">
+For my vibe coding assignment, I was inspired by Molly Soda's house tour. The video was humorous, but it left me with a sense of hopelessness, because it reflects a reality for so many people: no matter how hard they work, they can't afford a home. In response, I created my own spin on the online game SPENT. Players build a house on a small budget and learn to make compromises when the money runs out.
+
+            <p class="desc">
+      Prompt: Build me a website that gives the user a small amount of money to build a house of their dreams. Make it a similar vibe and aesthetic to the viral internet game SPENT. Allow them to choose size, materials, furniture, central hvac, etc.
+      </p>
+
+    </aside>
+
+    <iframe
+      class="embed"
+      src="https://cozy-build-budget.lovable.app"
+      title="Alt-Text as Poetry website">
+    </iframe>
+
+  </div>
+
+  <script>
+    // Light up the sandbox floor: stretch the solid blue line to the active button
+    const track    = document.querySelector('.track');
+    const progress = document.querySelector('.progress');
+
+    function fitProgress() {
+      const btn = document.querySelector('.stop.active .btn');
+      const t = track.getBoundingClientRect();
+      const b = btn.getBoundingClientRect();
+      progress.style.width = (b.left + b.width / 2 - t.left) + 'px';
+    }
+
+    fitProgress();
+    window.addEventListener('load', fitProgress);
+    window.addEventListener('resize', fitProgress);
+  </script>
+
+</body>
+</html>

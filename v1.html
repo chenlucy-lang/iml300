@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quotes &mdash; Lucy Chen</title>
+  <link rel="stylesheet" href="style1.css">
+</head>
+<body>
+
+  <nav class="elevator" aria-label="Primary">
+    <div class="track">
+      <div class="rail"><div class="progress"></div></div>
+      <ul class="line">
+        <li style="--x: 26%">
+          <a class="stop" href="index.html#work">
+            <span class="btn">1</span><span class="label">work</span>
+          </a>
+        </li>
+        <li style="--x: 50%">
+          <a class="stop active" href="index.html#sandbox" aria-current="true">
+            <span class="btn">2</span><span class="label">sandbox</span>
+          </a>
+        </li>
+        <li style="--x: 74%">
+          <a class="stop" href="about.html">
+            <span class="btn">3</span><span class="label">about</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="page">
+
+    <!-- Left column: same fixed sidebar as the main page -->
+    <aside class="sidebar">
+      <h2 class="project-title"><span class="strong">Quotes</span></h2>
+      <p class="desc">
+        I used Lovable to create a random quote generator that pulls from a list of quotes I have collected from my readings over the summer.
+      </p>
+
+      <p class="desc prompts-label"><strong>Prompts:</strong></p>
+
+      <p class="desc prompt">1) create a simple website that randomly pulls quotes from the attached spreadsheet. it should have a cozy/neutral background and have a button at the bottom that allows users to randomize the quote.</p>
+
+      <p class="desc prompt">2) have the quotation at the bottom of the quote too, before the author</p>
+
+      <p class="desc prompt">3) have it be the same size as the one at the top</p>
+    </aside>
+
+    <!-- Right: the website, using all the screen that's left -->
+    <iframe
+      class="embed"
+      src="https://random-rhyme-retriever.lovable.app/"
+      title="Quotes website">
+    </iframe>
+
+  </div>
+
+  <script>
+    // Light up the sandbox floor: stretch the solid blue line to the active button
+    const track    = document.querySelector('.track');
+    const progress = document.querySelector('.progress');
+
+    function fitProgress() {
+      const btn = document.querySelector('.stop.active .btn');
+      const t = track.getBoundingClientRect();
+      const b = btn.getBoundingClientRect();
+      progress.style.width = (b.left + b.width / 2 - t.left) + 'px';
+    }
+
+    fitProgress();
+    window.addEventListener('load', fitProgress);
+    window.addEventListener('resize', fitProgress);
+  </script>
+
+</body>
+</html>

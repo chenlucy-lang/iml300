@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Photo Decay &mdash; Lucy Chen</title>
+  <link rel="stylesheet" href="style1.css">
+</head>
+<body>
+
+  <nav class="elevator" aria-label="Primary">
+    <div class="track">
+      <div class="rail"><div class="progress"></div></div>
+      <ul class="line">
+        <li style="--x: 26%">
+          <a class="stop" href="index.html#work">
+            <span class="btn">1</span><span class="label">work</span>
+          </a>
+        </li>
+        <li style="--x: 50%">
+          <a class="stop active" href="index.html#sandbox" aria-current="true">
+            <span class="btn">2</span><span class="label">sandbox</span>
+          </a>
+        </li>
+        <li style="--x: 74%">
+          <a class="stop" href="about.html">
+            <span class="btn">3</span><span class="label">about</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="page">
+
+    <!-- Left column: same fixed sidebar as the main page -->
+    <aside class="sidebar">
+      <h2 class="project-title"><span class="strong">Photo Decay</span></h2>
+      <p class="desc">
+For my vibe coding assignment, I was inspired by the Hito Steyerl reading. I made a website that repeatedly re-saves, screenshots and re-uploads one image until it degrades, then displays the sequence. It mirrors Steyerl's poor image: a copy that loses resolution through compression and circulation. The decay shows what the image gains, its history, travel and shared use, making degradation something that adds a human touch/artistic feeling rather than a perceived flaw. 
+
+            <p class="desc">
+      Prompt: Take on photo that a user uploads. re-upload it 50 to 100 times. Show the whole sequence as a grid, a flipbook or a video, so the decay is the artwork.
+
+
+    </aside>
+
+    <iframe
+      class="embed"
+      src="https://echo-bloom-decay.lovable.app/"
+      title="Alt-Text as Poetry website">
+    </iframe>
+
+  </div>
+
+  <script>
+    // Light up the sandbox floor: stretch the solid blue line to the active button
+    const track    = document.querySelector('.track');
+    const progress = document.querySelector('.progress');
+
+    function fitProgress() {
+      const btn = document.querySelector('.stop.active .btn');
+      const t = track.getBoundingClientRect();
+      const b = btn.getBoundingClientRect();
+      progress.style.width = (b.left + b.width / 2 - t.left) + 'px';
+    }
+
+    fitProgress();
+    window.addEventListener('load', fitProgress);
+    window.addEventListener('resize', fitProgress);
+  </script>
+
+</body>
+</html>

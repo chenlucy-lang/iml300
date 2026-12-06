@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The ARPANET to the Internet &mdash; Lucy Chen</title>
+  <link rel="stylesheet" href="style1.css">
+</head>
+<body>
+
+  <nav class="elevator" aria-label="Primary">
+    <div class="track">
+      <div class="rail"><div class="progress"></div></div>
+      <ul class="line">
+        <li style="--x: 26%">
+          <a class="stop" href="index.html#work">
+            <span class="btn">1</span><span class="label">work</span>
+          </a>
+        </li>
+        <li style="--x: 50%">
+          <a class="stop active" href="index.html#sandbox" aria-current="true">
+            <span class="btn">2</span><span class="label">sandbox</span>
+          </a>
+        </li>
+        <li style="--x: 74%">
+          <a class="stop" href="about.html">
+            <span class="btn">3</span><span class="label">about</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="page">
+
+    <!-- Left column: same fixed sidebar as the main page -->
+    <aside class="sidebar">
+      <h2 class="project-title"><span class="strong">The ARPANET to the Internet</span></h2>
+      <p class="desc">
+    Retro green terminal look, like an old computer screen: you can drag the dots around and watch tiny "packets" move along the lines. Early ARPANET shows just a few labeled computers. Today's Internet shows hundreds of tiny unlabeled dots packed tightly — so you can feel how much bigger and messier it's gotten.
+
+The ARPANET slowly added more computers and connected to other networks until it became today's Internet, linking billions of devices so people everywhere can reach each other almost instantly.
+
+            <p class="desc">
+      Prompt (first in Claude, then transferred to Lovable for a public webiste): Build me a website that shows the evolution of the ARPANET to the internet starting from 1969 to 1971 to today. Make it techy and digitalized. 
+      </p>
+
+    </aside>
+
+    <iframe
+      class="embed"
+      src="https://green-pulse-network-atlas.lovable.app"
+      title="Alt-Text as Poetry website">
+    </iframe>
+
+  </div>
+
+  <script>
+    // Light up the sandbox floor: stretch the solid blue line to the active button
+    const track    = document.querySelector('.track');
+    const progress = document.querySelector('.progress');
+
+    function fitProgress() {
+      const btn = document.querySelector('.stop.active .btn');
+      const t = track.getBoundingClientRect();
+      const b = btn.getBoundingClientRect();
+      progress.style.width = (b.left + b.width / 2 - t.left) + 'px';
+    }
+
+    fitProgress();
+    window.addEventListener('load', fitProgress);
+    window.addEventListener('resize', fitProgress);
+  </script>
+
+</body>
+</html>

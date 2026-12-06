@@ -176,7 +176,8 @@ h1, h2, h3, h4, h5, h6 {
   width: calc(var(--col-side) + 24px);
   padding-left: 24px;                   /* room so nothing gets clipped on the left */
   height: calc(100vh - var(--nav-height) - var(--gap) * 2);
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;                     /* scrolls only if the text is taller than the screen */
   display: flex;
   flex-direction: column;
 }
@@ -291,6 +292,15 @@ h1, h2, h3, h4, h5, h6 {
   margin-bottom: 32px;
 }
 
+/* Prompts list on the project page (v7): tighter spacing than a normal .desc */
+.prompts-label {
+  margin-bottom: 8px;
+}
+
+.prompt {
+  margin-bottom: 12px;
+}
+
 .year {
   font-size: 14px;
   color: var(--muted);
@@ -387,6 +397,15 @@ iframe.sandbox-img {
 .sandbox-desc {
   font-size: 14px;
   line-height: 1.35;
+}
+
+/* Reflection under the vibe coding grid: spans the full width of the content column */
+.reflection {
+  width: 100%;
+  max-width: none;
+  font-size: 14px;
+  line-height: 1.35;
+  padding-bottom: 80px;
 }
 
 @media (max-width: 800px) {
